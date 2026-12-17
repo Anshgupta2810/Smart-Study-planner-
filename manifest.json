@@ -1,9 +1,9 @@
 {
-  "name": "Smart Study Planner",
-  "short_name": "Study Planner",
-  "start_url": "./index.html",
+  "name": "StudyFlow - Smart Study Planner",
+  "short_name": "StudyFlow",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f6fc",
-  "theme_color": "#6758e8",
-  "description": "Organize subjects, study tasks and planned hours."
+  "background_color": "#f5f6ff",
+  "theme_color": "#6d5dfc",
+  "description": "Plan smart. Study better. Achieve more."
 }
