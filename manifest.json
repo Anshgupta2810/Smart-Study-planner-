@@ -1,0 +1,9 @@
+{
+  "name": "Smart Study Planner",
+  "short_name": "Study Planner",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6fc",
+  "theme_color": "#6758e8",
+  "description": "Organize subjects, study tasks and planned hours."
+}

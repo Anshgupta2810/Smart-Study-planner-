@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6758e8">
+<title>Smart Study Planner</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--p:#6758e8;--ink:#24243b;--muted:#777b94;--bg:#f5f6fc;--line:#ececf4;--green:#159b70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:700}
+.app{min-height:100vh}.side{position:fixed;inset:0 auto 0 0;width:230px;background:#fff;border-right:1px solid var(--line);padding:25px 17px}
+.brand{font-weight:850;font-size:19px;margin:5px 8px 38px}.brand b{color:var(--p)}.nav{display:grid;gap:8px}.nav button{text-align:left;background:white;color:var(--muted)}.nav button.active,.nav button:hover{background:#f0efff;color:var(--p)}
+main{margin-left:230px;padding:28px;max-width:1450px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.top h1{font-size:27px;margin:0}.muted{color:var(--muted);font-size:13px}.date{background:white;border:1px solid var(--line);padding:10px 14px;border-radius:30px}
+.hero{padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#6758e8,#958aff);color:white;margin-bottom:18px}.hero h2{margin:0 0 7px}.hero p{margin:0;color:#eeecff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 9px 28px #29245d0a}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:9px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.panel h3{margin:0 0 15px;font-size:16px}.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row .grow{flex:1;min-width:0}.row strong{font-size:13px}.row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.primary{background:var(--p);color:white}.soft{background:#f0efff;color:var(--p)}.danger{background:#fff0f2;color:#d84d65}.page{display:none}.page.active{display:block}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.tools{display:flex;gap:9px;margin-bottom:14px}.field{border:1px solid var(--line);border-radius:10px;padding:11px;background:white;min-width:0}.tools .field{flex:1}.tag{font-size:10px;border-radius:20px;padding:5px 8px;background:#fff3e5;color:#b97726}.tag.done{background:#e7f8f1;color:var(--green)}
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.subject{background:white;border:1px solid var(--line);padding:17px;border-radius:15px}.subject h4{margin:0 0 6px}.subject p{font-size:12px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+.modalbg{display:none;position:fixed;inset:0;background:#17152c88;z-index:5;align-items:center;justify-content:center;padding:15px}.modalbg.show{display:flex}.modal{background:white;border-radius:18px;padding:22px;width:min(420px,100%)}.modal h3{margin:0 0 17px}.form{display:grid;gap:12px}.form label{font-size:12px;color:var(--muted);display:grid;gap:6px}.form input,.form select{width:100%}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.toast{position:fixed;bottom:18px;right:18px;background:#25243d;color:white;padding:12px 16px;border-radius:11px;display:none}
+.bottom{display:none}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.subjects{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.side{display:none}main{margin:0;padding:18px 14px 82px}.top h1{font-size:22px}.date{font-size:11px;padding:8px}.hero{padding:21px}.stats{gap:9px}.card{padding:14px}.stat strong{font-size:23px}.subjects{grid-template-columns:1fr}.tools{flex-direction:column}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);justify-content:space-around;padding:7px 4px env(safe-area-inset-bottom);z-index:4}.bottom button{background:white;color:var(--muted);font-size:11px}.bottom button.active{color:var(--p)}}
+</style>
+</head>
+<body>
+<aside class="side">
+ <div class="brand">✦ Study<b>Flow</b></div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+  <button data-page="tasks">✓ &nbsp; My Tasks</button>
+  <button data-page="subjects">▤ &nbsp; Subjects</button>
+ </nav>
+ <p class="muted" style="position:absolute;bottom:20px;line-height:1.6">Small steps every day.<br>Stay organized and keep learning.</p>
+</aside>
+<main>
+ <header class="top"><div><div class="muted">YOUR PERSONAL STUDY SPACE</div><h1 id="pageTitle">Dashboard</h1></div><div class="date" id="today"></div></header>
+ <section id="dashboard" class="page active">
+  <div class="hero"><h2>Make today count ✨</h2><p>A clear plan turns study goals into progress.</p></div>
+  <div class="stats">
+   <div class="card stat"><span>Total Subjects</span><strong id="sSubjects">0</strong></div>
+   <div class="card stat"><span>Total Tasks</span><strong id="sTasks">0</strong></div>
+   <div class="card stat"><span>Planned Hours</span><strong id="sHours">0</strong></div>
+   <div class="card stat"><span>Completed</span><strong id="sDone">0%</strong></div>
+  </div>
+  <div class="grid">
+   <div class="panel"><div class="head"><h3>Study tasks</h3><button class="soft" onclick="openTask()">+ Add task</button></div><div id="dashTasks"></div></div>
+   <div class="panel"><div class="head"><h3>Your subjects</h3><button class="soft" onclick="page('subjects')">View all</button></div><div id="dashSubjects"></div></div>
+  </div>
+ </section>
+ <section id="tasks" class="page">
+  <div class="panel"><div class="head"><div><h3>My study tasks</h3><div class="muted">Plan it. Do it. Mark it done.</div></div><button class="primary" onclick="openTask()">+ Add task</button></div>
+   <div class="tools"><input class="field" id="search" placeholder="Search tasks..." oninput="renderTasks()"><select class="field" id="filter" onchange="renderTasks()"><option value="all">All tasks</option><option value="pending">Pending</option><option value="done">Completed</option></select></div><div id="allTasks"></div>
+  </div>
+ </section>
+ <section id="subjects" class="page">
+  <div class="panel"><div class="head"><div><h3>My subjects</h3><div class="muted">Keep all your subjects together.</div></div><button class="primary" onclick="openSubject()">+ Add subject</button></div><div class="subjects" id="allSubjects"></div></div>
+ </section>
+</main>
+<nav class="bottom">
+ <button class="active" data-page="dashboard">▦<br>Home</button><button data-page="tasks">✓<br>Tasks</button><button data-page="subjects">▤<br>Subjects</button>
+</nav>
+<div class="modalbg" id="subjectModal"><div class="modal"><h3>Add subject</h3><form class="form" id="subjectForm"><label>Subject name<input class="field" id="subjectName" required maxlength="40" placeholder="e.g. Physics"></label><div class="actions"><button type="button" class="soft" onclick="closeModal('subjectModal')">Cancel</button><button class="primary">Save subject</button></div></form></div></div>
+<div class="modalbg" id="taskModal"><div class="modal"><h3>Add study task</h3><form class="form" id="taskForm"><label>Task name<input class="field" id="taskName" required maxlength="90" placeholder="e.g. Revise Motion in a Plane"></label><label>Subject<select class="field" id="taskSubject" required></select></label><label>Planned hours<input class="field" id="taskHours" type="number" min="1" max="24" required placeholder="e.g. 2"></label><div class="actions"><button type="button" class="soft" onclick="closeModal('taskModal')">Cancel</button><button class="primary">Save task</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='smartStudyPlannerData';
+let db=read();
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{subjects:[],tasks:[]}}catch(e){return {subjects:[],tasks:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2100)}
+function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));document.getElementById('pageTitle').textContent=name[0].toUpperCase()+name.slice(1)}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+function openSubject(){document.getElementById('subjectForm').reset();document.getElementById('subjectModal').classList.add('show');document.getElementById('subjectName').focus()}
+function openTask(){if(!db.subjects.length){notify('Please add a subject first.');page('subjects');return}let sel=document.getElementById('taskSubject');sel.innerHTML=db.subjects.map(s=>`<option value="${safe(s)}">${safe(s)}</option>`).join('');document.getElementById('taskForm').reset();document.getElementById('taskModal').classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.getElementById('subjectForm').addEventListener('submit',e=>{e.preventDefault();let s=document.getElementById('subjectName').value.trim();if(!s)return;if(db.subjects.some(x=>x.toLowerCase()===s.toLowerCase())){notify('Subject already exists.');return}db.subjects.push(s);closeModal('subjectModal');save();notify('Subject added!')});
+document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('taskName').value.trim(),subject=document.getElementById('taskSubject').value,hours=Number(document.getElementById('taskHours').value);if(!name||!subject||!Number.isInteger(hours)||hours<1||hours>24){notify('Enter valid task details.');return}db.tasks.push({id:Date.now(),name,subject,hours,status:'Pending'});closeModal('taskModal');save();notify('Task added!')});
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);if(t){t.status=t.status==='Completed'?'Pending':'Completed';save()}}
+function removeTask(id){if(confirm('Delete this task?')){db.tasks=db.tasks.filter(x=>x.id!==id);save();notify('Task deleted.')}}
+function taskHTML(t){return `<div class="row"><button class="soft" title="Change status" onclick="toggleTask(${t.id})">${t.status==='Completed'?'✓':'○'}</button><div class="grow"><strong>${safe(t.name)}</strong><small>${safe(t.subject)} · ${t.hours} hour(s)</small></div><span class="tag ${t.status==='Completed'?'done':''}">${t.status}</span><button class="danger" onclick="removeTask(${t.id})">×</button></div>`}
+function renderTasks(){let q=(document.getElementById('search')?.value||'').toLowerCase(),f=document.getElementById('filter')?.value||'all';let arr=db.tasks.filter(t=>(t.name+' '+t.subject).toLowerCase().includes(q)&&(f==='all'||(f==='done'?t.status==='Completed':t.status==='Pending')));document.getElementById('allTasks').innerHTML=arr.length?arr.map(taskHTML).join(''):'<div class="empty">No matching tasks yet.</div>'}
+function render(){let done=db.tasks.filter(t=>t.status==='Completed').length,total=db.tasks.length,hours=db.tasks.reduce((a,t)=>a+t.hours,0);document.getElementById('sSubjects').textContent=db.subjects.length;document.getElementById('sTasks').textContent=total;document.getElementById('sHours').textContent=hours;document.getElementById('sDone').textContent=(total?Math.round(done/total*100):0)+'%';document.getElementById('dashTasks').innerHTML=db.tasks.length?db.tasks.slice(-5).reverse().map(taskHTML).join(''):'<div class="empty">No tasks yet. Add your first task!</div>';document.getElementById('dashSubjects').innerHTML=db.subjects.length?db.subjects.map(s=>`<div class="row"><div class="grow"><strong>${safe(s)}</strong><small>${db.tasks.filter(t=>t.subject===s).length} task(s)</small></div></div>`).join(''):'<div class="empty">Add a subject to get started.</div>';document.getElementById('allSubjects').innerHTML=db.subjects.length?db.subjects.map(s=>`<div class="subject"><h4>${safe(s)}</h4><p>${db.tasks.filter(t=>t.subject===s).length} study task(s)</p></div>`).join(''):'<div class="empty">No subjects added yet.</div>';renderTasks()}
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
